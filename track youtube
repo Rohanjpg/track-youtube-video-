@@ -1,87 +1,4 @@
 
-/* =====================================================
-   YOUTUBE PLAYER SHORTCODE (ALL URL TYPES FIXED)
-===================================================== */
-
-add_shortcode('youtube_player', function () {
-    ob_start(); ?>
-
-    <div style="max-width:720px;margin:auto;font-family:Arial;text-align:center">
-
-        <input 
-            id="yt_input"
-            type="text"
-            placeholder="Paste YouTube URL"
-            style="width:100%;padding:10px;font-size:16px"
-        >
-
-        <button onclick="loadYT()" style="margin-top:10px;padding:10px 20px">
-            Load Video
-        </button>
-
-        <div id="yt_title" style="margin-top:15px;font-weight:bold"></div>
-
-        <div id="yt_player" style="margin-top:15px"></div>
-
-        <div style="margin-top:15px;font-size:15px">
-            ▶️ Status: <span id="play_status">Stopped</span><br>
-            ⏱ Current Time: <span id="current_time">0</span> sec<br>
-            🔢 Play Counter: <span id="play_counter">0</span>
-        </div>
-
-    </div>
-
-    <script src="https://www.youtube.com/iframe_api"></script>
-
-    <script>
-    let player;
-    let timer = null;
-    let playCounter = 0;
-
-    function extractVideoID(url) {
-        if (url.includes('youtu.be/')) {
-            return url.split('youtu.be/')[1].split('?')[0];
-        }
-        if (url.includes('watch?v=')) {
-            return url.split('watch?v=')[1].split('&')[0];
-        }
-        if (url.includes('/shorts/')) {
-            return url.split('/shorts/')[1].split('?')[0];
-        }
-        return '';
-    }
-
-    function loadYT() {
-        let url = document.getElementById('yt_input').value.trim();
-        let id = extractVideoID(url);
-
-        if (id.length !== 11) {
-            alert('Invalid YouTube URL');
-            return;
-        }
-
-        fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${id}&format=json`)
-        .then(r => r.json())
-        .then(data => {
-            document.getElementById('yt_title').innerText = data.title;
-        });
-
-        if (player) {
-            player.loadVideoById(id);
-            resetCounter();
-            return;
-        }
-
-        player = new YT.Player('yt_player', {
-            height: '405',
-            width: '100%',
-            videoId: id,
-            playerVars: { controls: 1 },
-            events: {
-                'onStateChange': onPlayerStateChange
-            }
-        });
-
         resetCounter();
     }
 
@@ -133,3 +50,4 @@ add_shortcode('youtube_player', function () {
     <?php
     return ob_get_clean();
 });
+
